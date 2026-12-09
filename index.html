@@ -286,10 +286,10 @@ window.MENU = {
          display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;
          column-gap:40px;row-gap:14px;align-items:start}
     .cat-h{grid-column:1;grid-row:1;margin-bottom:0}
-    .rows{grid-column:1;grid-row:2;margin-top:0}
+    .rows{grid-column:1;grid-row:2;margin-top:0;align-self:stretch;grid-auto-rows:1fr}
     /* الصور في عمود واحد جانب الأصناف، وارتفاعها يتبع ارتفاع الأصناف */
     .pgrid{grid-column:2;grid-row:1 / span 2;margin-top:0;
-           height:100%;min-height:230px;gap:14px;
+           height:100%;min-height:200px;gap:14px;
            grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}
     .pgrid > :last-child:nth-child(odd){grid-column:auto}
     .pgrid > :last-child:nth-child(odd) .pimg img{aspect-ratio:auto}
@@ -309,7 +309,6 @@ window.MENU = {
     .foot-logo{width:64px;height:64px;padding:13px;margin-bottom:0;flex:0 0 auto}
     .foot-body{gap:4px}
     .foot-card b{font-size:34px}
-    .foot-card .btn{margin-top:16px}
   }
   @media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto} }
 </style>
