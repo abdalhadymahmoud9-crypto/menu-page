@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="شعار كافيه الواحة">
+  <circle cx="32" cy="27" r="12" fill="#C9793A" opacity=".16"/>
+  <g fill="none" stroke="#0E4A3C" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M32 50V30"/>
+    <path d="M32 30C26 25 21 25 16 29"/>
+    <path d="M32 30c6-5 11-5 16-1"/>
+    <path d="M32 30c-4-6-3-11 0-15"/>
+    <path d="M32 30c4-6 3-11 0-15"/>
+    <path d="M32 30c-7-2-12 0-15 4"/>
+    <path d="M32 30c7-2 12 0 15 4"/>
+  </g>
+  <circle cx="27.5" cy="33" r="1.7" fill="#C9793A"/>
+  <circle cx="36.5" cy="33" r="1.7" fill="#C9793A"/>
+  <path d="M21 50h22" stroke="#C9793A" stroke-width="2.8" stroke-linecap="round"/>
+</svg>
