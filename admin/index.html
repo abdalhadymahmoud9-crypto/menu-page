@@ -246,21 +246,24 @@
       updatedAt: { integerValue: String(Date.now()) }
     }});
     var patch = docUrl() + "?key=" + CFG.apiKey + "&updateMask.fieldPaths=data&updateMask.fieldPaths=updatedAt";
+    var create = "https://firestore.googleapis.com/v1/projects/" + CFG.projectId +
+      "/databases/(default)/documents/shops?documentId=" + CFG.shopId + "&key=" + CFG.apiKey;
+    // أول مرة: المستند مش موجود، و Firestore بيرفض التعديل بـ 403 مش 404، فبنجرّب الإنشاء
+    function createDoc() {
+      var cbody = JSON.stringify({ fields: {
+        ownerUid: { stringValue: s.uid },
+        data: { stringValue: payload },
+        updatedAt: { integerValue: String(Date.now()) }
+      }});
+      return fetch(create, { method: "POST", headers: hdr(s), body: cbody }).then(function (r2) {
+        if (r2.ok) return;
+        if (r2.status === 409) throw new Error("مش مسموح تعدّل المنيو بالحساب ده");
+        throw new Error("الحفظ فشل (إنشاء)");
+      });
+    }
     return fetch(patch, { method: "PATCH", headers: hdr(s), body: body }).then(function (r) {
       if (r.ok) return;
-      if (r.status === 404) {
-        var create = "https://firestore.googleapis.com/v1/projects/" + CFG.projectId +
-          "/databases/(default)/documents/shops?documentId=" + CFG.shopId + "&key=" + CFG.apiKey;
-        var cbody = JSON.stringify({ fields: {
-          ownerUid: { stringValue: s.uid },
-          data: { stringValue: payload },
-          updatedAt: { integerValue: String(Date.now()) }
-        }});
-        return fetch(create, { method: "POST", headers: hdr(s), body: cbody }).then(function (r2) {
-          if (!r2.ok) throw new Error("الحفظ فشل (إنشاء)");
-        });
-      }
-      if (r.status === 403) throw new Error("مش مسموح تعدّل المنيو بالحساب ده");
+      if (r.status === 403 || r.status === 404) return createDoc();
       throw new Error("الحفظ فشل");
     });
   }
