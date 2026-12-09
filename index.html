@@ -275,6 +275,17 @@ window.MENU = {
     .pgrid{gap:14px}
     .cat{padding:26px 24px 20px}
   }
+  /* ── صنف خلصان ── */
+  .pcard.off .pimg img{filter:grayscale(1);opacity:.45}
+  .pcard.off .pnm,.pcard.off .pds{opacity:.55}
+  .pcard.off .pill{opacity:.6}
+  .offb{position:absolute;inset-block-start:10px;inset-inline-start:10px;z-index:4;
+        background:rgba(27,21,18,.86);color:#fff;font-size:10.5px;font-weight:700;
+        padding:4px 9px;border-radius:999px;letter-spacing:.2px}
+  .row.off{opacity:.6}
+  .row.off .nm{text-decoration:line-through;text-decoration-thickness:1px}
+  .inbadge.offb-in{background:rgba(27,21,18,.10);color:var(--cmut)}
+
   @media (min-width:900px){
     .topbar-in{height:64px}
     .hero{grid-template-columns:1.04fr .96fr;gap:18px;align-items:stretch;padding-top:22px}
@@ -368,9 +379,10 @@ window.MENU = {
   </div>
 </div>
 
+<script src="menu-config.js"></script>
 <script>
-(function () {
-  var M = window.MENU || {};
+function boot(M) {
+  M = M || {};
   var B = M.brand || {};
   var C = B.colors || {};
   var cur = M.currency || "ج";
@@ -487,11 +499,12 @@ window.MENU = {
         box.appendChild(im);
         var pill = t("span", "pill", money(priceOf(it)));
         box.appendChild(pill);
-        if (it.tag) box.appendChild(t("span", "badge", it.tag));
+        if (it.unavailable) { card.classList.add("off"); box.appendChild(t("span", "offb", "خلصان")); }
+        if (it.tag && !it.unavailable) box.appendChild(t("span", "badge", it.tag));
         card.appendChild(box);
         card.appendChild(t("span", "pnm", it.name));
         if (it.desc) card.appendChild(t("span", "pds", it.desc));
-        if (orderable) { card.classList.add("tap"); card.addEventListener("click", function () { openSheet(it); }); }
+        if (orderable && !it.unavailable) { card.classList.add("tap"); card.addEventListener("click", function () { openSheet(it); }); }
         grid.appendChild(card);
       });
       sec.appendChild(grid);
@@ -505,7 +518,8 @@ window.MENU = {
         var box = t("span");
         var nm = t("span", "nm");
         nm.appendChild(t("span", null, it.name));
-        if (it.tag) nm.appendChild(t("span", "inbadge", it.tag));
+        if (it.unavailable) { row.classList.add("off"); nm.appendChild(t("span", "inbadge offb-in", "خلصان")); }
+        else if (it.tag) nm.appendChild(t("span", "inbadge", it.tag));
         box.appendChild(nm);
         if (it.desc) box.appendChild(t("span", "ds", it.desc));
         if (it.sizes) {
@@ -525,7 +539,7 @@ window.MENU = {
           pr.appendChild(t("i", null, cur));
           row.appendChild(pr);
         }
-        if (orderable) { row.classList.add("tap"); row.addEventListener("click", function () { openSheet(it); }); }
+        if (orderable && !it.unavailable) { row.classList.add("tap"); row.addEventListener("click", function () { openSheet(it); }); }
         rows.appendChild(row);
       });
       sec.appendChild(rows);
@@ -671,7 +685,41 @@ window.MENU = {
     }, { rootMargin: "-80px 0px -68% 0px", threshold: 0 });
     sections.forEach(function (s) { io.observe(s); });
   }
-})();
+}
+
+/* ── قراءة المنيو من الخادم ── */
+function fetchMenu() {
+  var C = window.MENU_BACKEND || {};
+  var url = "";
+  if (C.mode === "mock" && C.mockBase) url = C.mockBase + "/api/" + C.shopId + "/menu";
+  else if (C.projectId && C.apiKey)
+    url = "https://firestore.googleapis.com/v1/projects/" + C.projectId +
+          "/databases/(default)/documents/shops/" + C.shopId + "?key=" + C.apiKey;
+  if (!url) return Promise.resolve(null);
+  var ctl = ("AbortController" in window) ? new AbortController() : null;
+  var to = setTimeout(function () { if (ctl) ctl.abort(); }, 2500);
+  var opt = ctl ? { signal: ctl.signal, cache: "no-store" } : { cache: "no-store" };
+  return fetch(url, opt).then(function (r) {
+    clearTimeout(to);
+    if (!r.ok) return null;
+    return r.json();
+  }).then(function (j) {
+    if (!j) return null;
+    if (C.mode === "mock") return j.data || null;
+    if (!j.fields || !j.fields.data) return null;
+    return JSON.parse(j.fields.data.stringValue);
+  }).catch(function () { clearTimeout(to); return null; });
+}
+function merge(base, live) {
+  var out = JSON.parse(JSON.stringify(base || {}));
+  if (!live) return out;
+  ["shop", "tagline", "address", "hours", "phone", "whatsapp", "currency", "note"].forEach(function (k) {
+    if (live[k] != null) out[k] = live[k];
+  });
+  if (live.categories) out.categories = live.categories;
+  return out;
+}
+fetchMenu().then(function (live) { boot(merge(window.MENU, live)); });
 </script>
 </body>
 </html>
